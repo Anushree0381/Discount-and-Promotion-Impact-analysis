@@ -1,0 +1,9 @@
+transaction_id,order_date,product_id,category,region,channel,quantity,unit_price,unit_cost,discount_flag,promo_id,discount_pct,gross_amount,discount_amount,net_amount,quarantine_reason
+TX-ERR-1,2025-01-01,SKU-203,Apparel,North,Online,-1,129.99,54.0,0,,0.0,-129.99,0.0,-129.99,NON_POSITIVE_QTY_OR_PRICE
+TX-ERR-2,2025-01-07,SKU-203,Apparel,West,In-Store,-1,129.99,54.0,0,,0.0,-129.99,0.0,-129.99,NON_POSITIVE_QTY_OR_PRICE
+TX-ERR-3,2025-01-12,SKU-302,Home & Kitchen,West,Online,-1,79.99,34.0,0,,0.0,-79.99,0.0,-79.99,NON_POSITIVE_QTY_OR_PRICE
+TX-ERR-4,2025-01-17,SKU-102,Electronics,North,In-Store,-1,59.99,28.0,0,,0.0,-59.99,0.0,-59.99,NON_POSITIVE_QTY_OR_PRICE
+TX-ERR-5,2025-01-22,SKU-303,Home & Kitchen,West,Online,-2,169.99,88.0,0,,0.0,-339.98,0.0,-339.98,NON_POSITIVE_QTY_OR_PRICE
+TX-ERR-6,28/01/2025,SKU-403,Beauty & Personal Care,West,Online,-2,99.99,45.0,0,,0.0,-199.98,0.0,-199.98,NON_POSITIVE_QTY_OR_PRICE
+TX-BADDISC-1,2025-01-01,SKU-103,Electronics,West,Online,3,119.99,60.0,1,PROMO-01,125.0,359.97,0.0,359.97,INVALID_DISCOUNT_PCT_RANGE
+TX-BADDISC-2,2025-01-10,SKU-103,Electronics,East,Online,1,119.99,60.0,1,PROMO-01,125.0,119.99,0.0,119.99,INVALID_DISCOUNT_PCT_RANGE

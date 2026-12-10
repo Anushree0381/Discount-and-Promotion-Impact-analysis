@@ -1,0 +1,7 @@
+promo_id,promo_name,start_date,end_date,planned_discount_pct,target_category,campaign_type
+PROMO-01,New Year Clearance,2025-01-10,2025-01-19,15.0,Apparel,Seasonal
+PROMO-02,Spring Tech Fest,2025-03-05,2025-03-14,10.0,Electronics,Category Flash
+PROMO-03,Mid-Season Flash Sale,2025-03-12,2025-03-16,25.0,ALL,Storewide Flash
+PROMO-04,Summer Home Refresh,2025-06-15,2025-06-24,20.0,Home & Kitchen,Seasonal
+PROMO-05,Festive Mega Sale,2025-10-18,2025-10-27,30.0,ALL,Mega Event
+PROMO-06,Black Friday Blitz,2025-11-28,2025-12-01,35.0,Electronics,Doorbuster

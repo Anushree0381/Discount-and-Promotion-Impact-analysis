@@ -1,0 +1,87 @@
+{
+  "data_quality": {
+    "raw_row_count": 4881,
+    "exact_duplicate_rows_removed": 10,
+    "quarantined_negative_qty_or_price": 6,
+    "quarantined_invalid_discount_pct": 2,
+    "missing_discount_pct_imputed": 5,
+    "date_formats_standardized": 311,
+    "region_channel_casing_fixed": 15,
+    "overlapping_tx_lines_resolved": 4,
+    "clean_row_count": 4859
+  },
+  "calendar_days_total": 365,
+  "zero_sales_days": [
+    "2025-02-14",
+    "2025-05-01",
+    "2025-08-19",
+    "2025-10-22"
+  ],
+  "outlier_days": [
+    {
+      "order_date": "2025-03-30",
+      "stratum": "Non-Promo",
+      "net_revenue": 3799.71,
+      "iqr_upper_threshold": 3663.4
+    },
+    {
+      "order_date": "2025-04-08",
+      "stratum": "Non-Promo",
+      "net_revenue": 46823.02,
+      "iqr_upper_threshold": 3663.4
+    },
+    {
+      "order_date": "2025-10-25",
+      "stratum": "Promo",
+      "net_revenue": 21597.03,
+      "iqr_upper_threshold": 6652.24
+    },
+    {
+      "order_date": "2025-11-17",
+      "stratum": "Non-Promo",
+      "net_revenue": 4204.7,
+      "iqr_upper_threshold": 3663.4
+    },
+    {
+      "order_date": "2025-11-23",
+      "stratum": "Non-Promo",
+      "net_revenue": 3729.72,
+      "iqr_upper_threshold": 3663.4
+    },
+    {
+      "order_date": "2025-11-29",
+      "stratum": "Promo",
+      "net_revenue": 6721.97,
+      "iqr_upper_threshold": 6652.24
+    },
+    {
+      "order_date": "2025-12-07",
+      "stratum": "Non-Promo",
+      "net_revenue": 3694.73,
+      "iqr_upper_threshold": 3663.4
+    },
+    {
+      "order_date": "2025-12-25",
+      "stratum": "Non-Promo",
+      "net_revenue": 3729.7,
+      "iqr_upper_threshold": 3663.4
+    },
+    {
+      "order_date": "2025-12-27",
+      "stratum": "Non-Promo",
+      "net_revenue": 3694.63,
+      "iqr_upper_threshold": 3663.4
+    }
+  ],
+  "overlap_calendar_days": [
+    "2025-03-12",
+    "2025-03-13",
+    "2025-03-14"
+  ],
+  "total_clean_net_revenue": 845167.17,
+  "total_clean_gross_revenue": 880617.51,
+  "total_clean_discount_cost": 35450.34,
+  "total_clean_gross_profit": 429083.17,
+  "fy_non_promo_avg_daily_net_raw": 2146.6,
+  "fy_non_promo_avg_daily_net_no_outlier": 1971.44
+}
