@@ -1,0 +1,45 @@
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python caches & compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Credentials, environment variables & Streamlit secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+.streamlit/secrets.toml
+secrets.toml
+
+# Temporary files, local scratch DBs & Office lock files
+*.tmp
+*.temp
+*.bak
+*.swp
+~$*
+*.db
+*.sqlite
+*.sqlite3
+
+# Oracle SQL*Loader / script logs
+*.log
+*.bad
+*.dsc
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
