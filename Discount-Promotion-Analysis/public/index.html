@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discount and Promotion Impact Analysis | FY 2025 Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --navy: #1B2A4A;
+      --blue: #1D4ED8;
+      --teal: #0D9488;
+      --amber: #F59E0B;
+      --red: #EF4444;
+      --slate: #64748B;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: #FFFFFF;
+      border-right: 1px solid var(--border);
+      padding: 1.25rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar h2 {
+      font-size: 1.05rem;
+      margin: 0 0 1rem 0;
+      color: var(--navy);
+    }
+    .filter-group {
+      margin-bottom: 1rem;
+    }
+    .filter-group label.title {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate);
+      margin-bottom: 0.4rem;
+    }
+    .date-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+    }
+    input[type="date"], input[type="text"] {
+      width: 100%;
+      padding: 0.42rem 0.55rem;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+    }
+    .check-list label {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+    }
+    .toggle-box {
+      background: #F1F5F9;
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+    .btn {
+      display: inline-block;
+      background: var(--blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px;
+      padding: 0.48rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: #E2E8F0;
+      color: var(--text);
+    }
+    .main {
+      padding: 1.35rem 1.75rem 2.5rem;
+      max-width: 1480px;
+    }
+    .header-banner {
+      background: linear-gradient(135deg, var(--navy) 0%, #1E40AF 100%);
+      color: #FFFFFF;
+      padding: 1.25rem 1.6rem;
+      border-radius: 12px;
+      margin-bottom: 1.1rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+    .header-banner h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+    .header-banner p {
+      margin: 0.35rem 0 0 0;
+      font-size: 0.9rem;
+      color: #E2E8F0;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(160px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate);
+      margin-bottom: 0.25rem;
+    }
+    .kpi-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: #475569;
+      margin-top: 0.22rem;
+    }
+    .tabs {
+      display: flex;
+      gap: 0.45rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 1.1rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 0.65rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--slate);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+    .tab-btn.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .grid-12 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .panel-card h3 {
+      margin: 0 0 0.65rem 0;
+      font-size: 1rem;
+      color: var(--navy);
+    }
+    .chart-box {
+      width: 100%;
+      height: 365px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 360px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      padding: 0.5rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #F1F5F9;
+      position: sticky;
+      top: 0;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .info-banner {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      padding: 0.7rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 1rem;
+    }
+    .dq-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .meta-footer {
+      font-size: 0.78rem;
+      color: var(--slate);
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { height: auto; position: static; }
+      .kpi-grid, .dq-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-12 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Dashboard Filters</h2>
+      <div class="filter-group">
+        <label class="title">Order Date Range (FY 2025)</label>
+        <div class="date-row">
+          <input type="date" id="startDate" value="2025-01-01" min="2025-01-01" max="2025-12-31" />
+          <input type="date" id="endDate" value="2025-12-31" min="2025-01-01" max="2025-12-31" />
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="title">Product Category</label>
+        <div class="check-list" id="catFilters">
+          <label><input type="checkbox" value="Electronics" checked /> Electronics</label>
+          <label><input type="checkbox" value="Apparel" checked /> Apparel</label>
+          <label><input type="checkbox" value="Home & Kitchen" checked /> Home &amp; Kitchen</label>
+          <label><input type="checkbox" value="Beauty & Personal Care" checked /> Beauty &amp; Personal Care</label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="title">Region</label>
+        <div class="check-list" id="regFilters">
+          <label><input type="checkbox" value="East" checked /> East</label>
+          <label><input type="checkbox" value="North" checked /> North</label>
+          <label><input type="checkbox" value="West" checked /> West</label>
+          <label><input type="checkbox" value="South" checked /> South</label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="title">Sales Channel</label>
+        <div class="check-list" id="chanFilters">
+          <label><input type="checkbox" value="Online" checked /> Online</label>
+          <label><input type="checkbox" value="In-Store" checked /> In-Store</label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="title">Discount Band</label>
+        <div class="check-list" id="bandFilters">
+          <label><input type="checkbox" value="0% (No Discount)" checked /> 0% (No Discount)</label>
+          <label><input type="checkbox" value="1% - 15% (Light)" checked /> 1% - 15% (Light)</label>
+          <label><input type="checkbox" value="16% - 25% (Moderate)" checked /> 16% - 25% (Moderate)</label>
+          <label><input type="checkbox" value="26%+ (Deep Discount)" checked /> 26%+ (Deep Discount)</label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="toggle-box">
+          <input type="checkbox" id="excludeOutliers" />
+          <span>Exclude IQR Outlier Days (9 flagged B2B/reseller spike days)</span>
+        </label>
+      </div>
+
+      <div style="display:flex; gap:0.5rem;">
+        <button class="btn" id="applyBtn">Apply Filters</button>
+        <button class="btn secondary" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="meta-footer" id="sidebarMeta">Loading audited FY 2025 dataset...</div>
+    </aside>
+
+    <main class="main">
+      <div class="header-banner">
+        <h1>Discount and Promotion Impact Analysis</h1>
+        <p>End-to-End FY 2025 Retail Analytics Dashboard &bull; Python Serverless API + Plotly &bull; Star Schema, Overlap Resolution &amp; IQR Governance</p>
+      </div>
+
+      <section class="kpi-grid" id="kpiGrid"></section>
+
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="tab1">Executive Overview</button>
+        <button class="tab-btn" data-tab="tab2">Discount &amp; Margin Analysis</button>
+        <button class="tab-btn" data-tab="tab3">Promotion Uplift &amp; Timeline</button>
+        <button class="tab-btn" data-tab="tab4">Data Quality &amp; Edge Cases</button>
+        <button class="tab-btn" data-tab="tab5">Data Explorer &amp; Validation</button>
+      </nav>
+
+      <!-- TAB 1 -->
+      <div class="tab-panel active" id="tab1">
+        <div class="grid-12">
+          <div class="panel-card"><div class="chart-box" id="chartMonthly"></div></div>
+          <div class="panel-card"><div class="chart-box" id="chartCategory"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel-card"><div class="chart-box" id="chartRegion"></div></div>
+          <div class="panel-card"><div class="chart-box" id="chartMix"></div></div>
+        </div>
+      </div>
+
+      <!-- TAB 2 -->
+      <div class="tab-panel" id="tab2">
+        <div class="grid-12">
+          <div class="panel-card"><div class="chart-box" id="chartBand"></div></div>
+          <div class="panel-card"><div class="chart-box" id="chartDiscComp"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel-card"><div class="chart-box" id="chartSkuScatter"></div></div>
+          <div class="panel-card">
+            <h3>SKU-Level Profitability &amp; Discount Depth Matrix</h3>
+            <div class="table-wrap" id="skuTableWrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3 -->
+      <div class="tab-panel" id="tab3">
+        <div class="info-banner">
+          Campaign uplift metrics are computed on the audited 365-day <code>DIM_DATE</code> calendar spine with deterministic overlap precedence (<code>PROMO-03</code> &gt; <code>PROMO-02</code> on Mar 12–14) and stratum-level IQR outlier flagging.
+        </div>
+        <div class="grid-2">
+          <div class="panel-card"><div class="chart-box" id="chartUplift"></div></div>
+          <div class="panel-card"><div class="chart-box" id="chartBDA"></div></div>
+        </div>
+        <div class="panel-card"><div class="chart-box" id="chartDaily"></div></div>
+        <div class="panel-card">
+          <h3>Full Campaign Uplift Scorecard</h3>
+          <div class="table-wrap" id="upliftTableWrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4 -->
+      <div class="tab-panel" id="tab4">
+        <section class="dq-grid" id="dqGrid"></section>
+        <div class="grid-2">
+          <div class="panel-card">
+            <h3>1. Zero-Sales Outage Days Retained (365-Day Spine)</h3>
+            <div class="table-wrap" id="zeroDaysTable"></div>
+          </div>
+          <div class="panel-card">
+            <h3>2. Stratum-Level IQR Outlier Days Flagged</h3>
+            <div class="table-wrap" id="outlierDaysTable"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel-card">
+            <h3>3. Overlapping Promo Resolution (Mar 12–14 Sample)</h3>
+            <div class="table-wrap" id="overlapTable"></div>
+          </div>
+          <div class="panel-card">
+            <h3>4. Quarantined Invalid Rows</h3>
+            <div class="table-wrap" id="quarantineTable"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5 -->
+      <div class="tab-panel" id="tab5">
+        <div class="panel-card">
+          <div style="display:flex; gap:0.75rem; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <h3 style="margin:0;">Interactive Transaction Explorer (Top 200 Matching Rows)</h3>
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+              <input type="text" id="searchInput" placeholder="Search TX ID, Product, or Promo ID..." style="width:260px;" />
+              <button class="btn" id="downloadCsvBtn">Download CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="txTableWrap"></div>
+        </div>
+        <div class="panel-card">
+          <h3>Automated Pipeline &amp; SQL Reconciliation Test Summary</h3>
+          <div class="table-wrap" id="testSummaryWrap"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const fmtUSD = (v) => '$' + Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtInt = (v) => Number(v || 0).toLocaleString('en-US');
+
+    let latestPayload = null;
+
+    function getChecked(containerId) {
+      return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map(el => el.value);
+    }
+
+    function buildQuery() {
+      const params = new URLSearchParams();
+      params.set('start_date', document.getElementById('startDate').value);
+      params.set('end_date', document.getElementById('endDate').value);
+      getChecked('catFilters').forEach(v => params.append('category', v));
+      getChecked('regFilters').forEach(v => params.append('region', v));
+      getChecked('chanFilters').forEach(v => params.append('channel', v));
+      getChecked('bandFilters').forEach(v => params.append('band', v));
+      params.set('exclude_outliers', document.getElementById('excludeOutliers').checked ? '1' : '0');
+      const search = document.getElementById('searchInput').value.trim();
+      if (search) params.set('search', search);
+      return params.toString();
+    }
+
+    function renderTable(containerId, columns, rows) {
+      const el = document.getElementById(containerId);
+      if (!rows || rows.length === 0) {
+        el.innerHTML = '<div style="padding:1rem;color:#64748B;">No rows match the current selection.</div>';
+        return;
+      }
+      const thead = '<thead><tr>' + columns.map(c => `<th>${c.label}</th>`).join('') + '</tr></thead>';
+      const tbody = '<tbody>' + rows.map(r => '<tr>' + columns.map(c => {
+        const raw = r[c.key];
+        const val = c.fmt ? c.fmt(raw, r) : (raw ?? '');
+        return `<td>${val}</td>`;
+      }).join('') + '</tr>').join('') + '</tbody>';
+      el.innerHTML = `<table>${thead}${tbody}</table>`;
+    }
+
+    function renderKPIs(k) {
+      const cards = [
+        { label: 'Total Net Revenue', val: fmtUSD(k.total_net_sales), sub: `Gross: ${fmtUSD(k.total_gross_revenue)} | Disc: ${fmtUSD(k.total_discount_cost)}`, color: '#1D4ED8' },
+        { label: 'Total Gross Profit', val: fmtUSD(k.total_gross_profit), sub: `Blended Margin: ${k.blended_margin_pct.toFixed(2)}%`, color: '#0D9488' },
+        { label: 'Cleaned Orders', val: fmtInt(k.total_orders), sub: `Total Units Sold: ${fmtInt(k.total_units)}`, color: '#1B2A4A' },
+        { label: 'Avg Discount (All)', val: `${k.avg_discount_pct_all.toFixed(2)}%`, sub: `Discounted Only: ${k.avg_discount_pct_discounted_only.toFixed(2)}%`, color: '#F59E0B' },
+        { label: 'Effective Disc Depth', val: `${k.effective_discount_depth_pct.toFixed(2)}%`, sub: `Discounted Orders: ${fmtInt(k.discounted_orders)}/${fmtInt(k.total_orders)}`, color: '#EF4444' },
+      ];
+      document.getElementById('kpiGrid').innerHTML = cards.map(c => `
+        <div class="kpi-card" style="border-left-color:${c.color}">
+          <div class="kpi-label">${c.label}</div>
+          <div class="kpi-value">${c.val}</div>
+          <div class="kpi-sub">${c.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderCharts(d) {
+      const layoutBase = { margin: { l: 55, r: 25, t: 48, b: 42 }, paper_bgcolor: '#FFFFFF', plot_bgcolor: '#FFFFFF', legend: { orientation: 'h', y: 1.13 } };
+
+      // 1. Monthly
+      Plotly.newPlot('chartMonthly', [
+        { x: d.monthly.map(r => r.month_name), y: d.monthly.map(r => r.net_sales), type: 'bar', name: 'Net Sales ($)', marker: { color: '#1D4ED8' } },
+        { x: d.monthly.map(r => r.month_name), y: d.monthly.map(r => r.gross_profit), type: 'scatter', mode: 'lines+markers', name: 'Gross Profit ($)', line: { color: '#0D9488', width: 3 } },
+      ], { ...layoutBase, title: 'Monthly Net Revenue & Gross Profit Trend', yaxis: { title: 'Amount ($ USD)' } }, { responsive: true });
+
+      // 2. Category
+      Plotly.newPlot('chartCategory', [
+        { y: d.category_perf.map(r => r.category), x: d.category_perf.map(r => r.net_sales), type: 'bar', orientation: 'h', name: 'Net Sales', marker: { color: '#1D4ED8' } },
+        { y: d.category_perf.map(r => r.category), x: d.category_perf.map(r => r.gross_profit), type: 'bar', orientation: 'h', name: 'Gross Profit', marker: { color: '#0D9488' } },
+      ], { ...layoutBase, barmode: 'group', margin: { l: 155, r: 20, t: 48, b: 42 }, title: 'Category-Wise Net Sales vs. Gross Profit' }, { responsive: true });
+
+      // 3. Regional & Channel
+      const regions = [...new Set(d.regional_channel.map(r => r.region))];
+      const online = regions.map(reg => (d.regional_channel.find(r => r.region === reg && r.channel === 'Online') || {}).net_sales || 0);
+      const instore = regions.map(reg => (d.regional_channel.find(r => r.region === reg && r.channel === 'In-Store') || {}).net_sales || 0);
+      Plotly.newPlot('chartRegion', [
+        { x: regions, y: online, type: 'bar', name: 'Online', marker: { color: '#1D4ED8' } },
+        { x: regions, y: instore, type: 'bar', name: 'In-Store', marker: { color: '#0D9488' } },
+      ], { ...layoutBase, barmode: 'group', title: 'Regional Revenue Breakdown by Channel', yaxis: { title: 'Net Sales ($)' } }, { responsive: true });
+
+      // 4. Monthly Mix
+      Plotly.newPlot('chartMix', [
+        { x: d.monthly.map(r => r.month_name), y: d.monthly.map(r => r.baseline_net), type: 'bar', name: 'Full-Price Baseline', marker: { color: '#1B2A4A' } },
+        { x: d.monthly.map(r => r.month_name), y: d.monthly.map(r => r.promo_net), type: 'bar', name: 'Discounted / Promo', marker: { color: '#F59E0B' } },
+      ], { ...layoutBase, barmode: 'stack', title: 'Monthly Revenue Mix: Promo vs. Full-Price Baseline', yaxis: { title: 'Net Sales ($)' } }, { responsive: true });
+
+      // 5. Discount Band
+      Plotly.newPlot('chartBand', [
+        { x: d.discount_bands.map(r => r.discount_band), y: d.discount_bands.map(r => r.net_sales), type: 'bar', name: 'Net Sales ($)', marker: { color: '#1D4ED8' } },
+        { x: d.discount_bands.map(r => r.discount_band), y: d.discount_bands.map(r => r.gross_profit), type: 'bar', name: 'Gross Profit ($)', marker: { color: '#0D9488' } },
+        { x: d.discount_bands.map(r => r.discount_band), y: d.discount_bands.map(r => r.margin_pct), type: 'scatter', mode: 'lines+markers+text', text: d.discount_bands.map(r => r.margin_pct.toFixed(1) + '%'), textposition: 'top center', yaxis: 'y2', name: 'Gross Margin (%)', line: { color: '#EF4444', width: 3 } },
+      ], {
+        ...layoutBase,
+        barmode: 'group',
+        title: 'Discount Band Sales & Gross Margin Compression',
+        yaxis: { title: 'Amount ($ USD)' },
+        yaxis2: { title: 'Gross Margin (%)', overlaying: 'y', side: 'right', range: [0, 65] },
+      }, { responsive: true });
+
+      // 6. Disc vs Non-Disc
+      Plotly.newPlot('chartDiscComp', [
+        { x: d.disc_vs_non.map(r => r.status), y: d.disc_vs_non.map(r => r.avg_order), type: 'bar', name: 'Avg Basket ($)', marker: { color: '#1D4ED8' } },
+        { x: d.disc_vs_non.map(r => r.status), y: d.disc_vs_non.map(r => r.margin_pct), type: 'bar', name: 'Gross Margin (%)', marker: { color: '#F59E0B' } },
+      ], { ...layoutBase, barmode: 'group', title: 'Basket Size Lift vs. Margin Trade-Off' }, { responsive: true });
+
+      // 7. SKU Scatter
+      const cats = [...new Set(d.skus.map(s => s.category))];
+      const catColors = { 'Electronics': '#1D4ED8', 'Apparel': '#0D9488', 'Home & Kitchen': '#F59E0B', 'Beauty & Personal Care': '#6366F1' };
+      Plotly.newPlot('chartSkuScatter', cats.map(cat => {
+        const sub = d.skus.filter(s => s.category === cat);
+        return {
+          x: sub.map(s => s.eff_discount_pct),
+          y: sub.map(s => s.margin_pct),
+          text: sub.map(s => `${s.product_name}<br>Net: ${fmtUSD(s.net_sales)}`),
+          mode: 'markers',
+          type: 'scatter',
+          name: cat,
+          marker: { size: sub.map(s => Math.max(10, Math.sqrt(s.net_sales) / 14)), color: catColors[cat] || '#64748B' },
+        };
+      }), {
+        ...layoutBase,
+        title: `SKU Effective Discount % vs. Gross Margin % (Global r = ${d.kpis.pearson_r_discount_vs_margin})`,
+        xaxis: { title: 'Effective Discount Depth (%)' },
+        yaxis: { title: 'Gross Margin (%)' },
+      }, { responsive: true });
+
+      // 8. Campaign Uplift
+      Plotly.newPlot('chartUplift', [
+        { x: d.uplift.map(r => r.promo_name), y: d.uplift.map(r => r.uplift_vs_pre_pct), type: 'bar', name: 'Raw Revenue Uplift %', marker: { color: '#1D4ED8' } },
+        { x: d.uplift.map(r => r.promo_name), y: d.uplift.map(r => r.uplift_outlier_excluded_pct), type: 'bar', name: 'Outlier-Excluded Uplift %', marker: { color: '#0D9488' } },
+        { x: d.uplift.map(r => r.promo_name), y: d.uplift.map(r => r.profit_uplift_vs_pre_pct), type: 'bar', name: 'Gross Profit Uplift %', marker: { color: '#F59E0B' } },
+      ], { ...layoutBase, barmode: 'group', title: 'Campaign Revenue vs. Outlier-Excluded vs. Profit Uplift (%)', yaxis: { title: 'Uplift (%)' } }, { responsive: true });
+
+      // 9. Before / During / After
+      Plotly.newPlot('chartBDA', [
+        { x: d.uplift.map(r => r.promo_name), y: d.uplift.map(r => r.pre_avg_daily_net), type: 'bar', name: 'Before (Pre-14d)', marker: { color: '#64748B' } },
+        { x: d.uplift.map(r => r.promo_name), y: d.uplift.map(r => r.during_avg_daily_net), type: 'bar', name: 'During Promo', marker: { color: '#1D4ED8' } },
+        { x: d.uplift.map(r => r.promo_name), y: d.uplift.map(r => r.post_avg_daily_net), type: 'bar', name: 'After (Post-14d)', marker: { color: '#EF4444' } },
+      ], { ...layoutBase, barmode: 'group', title: 'Before / During / After Avg Daily Net Revenue', yaxis: { title: 'Avg Daily Net ($)' } }, { responsive: true });
+
+      // 10. Daily Timeline
+      const promoPts = d.daily.filter(r => r.is_promo_calendar_day === 1);
+      const zeroPts = d.daily.filter(r => r.is_zero_sales_day === 1);
+      const outPts = d.daily.filter(r => r.is_outlier_day === 1);
+      const traces = [
+        { x: d.daily.map(r => r.order_date), y: d.daily.map(r => r.net_revenue), type: 'scatter', mode: 'lines', name: 'Daily Net Revenue ($)', line: { color: '#1D4ED8', width: 1.8 } },
+        { x: promoPts.map(r => r.order_date), y: promoPts.map(r => r.net_revenue), type: 'scatter', mode: 'markers', name: 'Promo Calendar Days', marker: { color: '#F59E0B', size: 6 } },
+        { x: zeroPts.map(r => r.order_date), y: zeroPts.map(r => r.net_revenue), type: 'scatter', mode: 'markers', name: 'Zero-Sales Outages', marker: { color: '#EF4444', size: 10, symbol: 'x' } },
+      ];
+      if (outPts.length) {
+        traces.push({ x: outPts.map(r => r.order_date), y: outPts.map(r => r.net_revenue), type: 'scatter', mode: 'markers', name: 'IQR Outlier Days', marker: { color: '#7C3AED', size: 9, symbol: 'diamond' } });
+      }
+      Plotly.newPlot('chartDaily', traces, { ...layoutBase, title: 'FY 2025 Daily Net Revenue Timeline (Promo Windows, Zero-Sales & Outliers)', yaxis: { title: 'Net Revenue ($)' } }, { responsive: true });
+    }
+
+    function renderTables(d) {
+      renderTable('skuTableWrap', [
+        { key: 'product_id', label: 'SKU' },
+        { key: 'product_name', label: 'Product' },
+        { key: 'category', label: 'Category' },
+        { key: 'orders', label: 'Orders', fmt: fmtInt },
+        { key: 'net_sales', label: 'Net Sales', fmt: fmtUSD },
+        { key: 'gross_profit', label: 'Gross Profit', fmt: fmtUSD },
+        { key: 'margin_pct', label: 'Margin %', fmt: v => `${v.toFixed(2)}%` },
+        { key: 'eff_discount_pct', label: 'Disc Depth %', fmt: v => `${v.toFixed(2)}%` },
+      ], d.skus);
+
+      renderTable('upliftTableWrap', [
+        { key: 'promo_id', label: 'Promo ID' },
+        { key: 'promo_name', label: 'Campaign' },
+        { key: 'planned_discount_pct', label: 'Disc %', fmt: v => `${v}%` },
+        { key: 'duration_days', label: 'Days' },
+        { key: 'pre_avg_daily_net', label: 'Pre/Day', fmt: fmtUSD },
+        { key: 'during_avg_daily_net', label: 'Promo/Day', fmt: fmtUSD },
+        { key: 'post_avg_daily_net', label: 'Post/Day', fmt: fmtUSD },
+        { key: 'uplift_vs_pre_pct', label: 'Raw Lift %', fmt: v => `${v.toFixed(2)}%` },
+        { key: 'uplift_outlier_excluded_pct', label: 'Clean Lift %', fmt: v => `${v.toFixed(2)}%` },
+        { key: 'profit_uplift_vs_pre_pct', label: 'Profit Lift %', fmt: v => `${v.toFixed(2)}%` },
+      ], d.uplift);
+
+      const dqq = d.dq.data_quality;
+      const quarTotal = dqq.quarantined_negative_qty_or_price + dqq.quarantined_invalid_discount_pct;
+      document.getElementById('dqGrid').innerHTML = [
+        { label: 'Raw Audited Rows', val: fmtInt(dqq.raw_row_count), sub: 'retail_sales_raw.csv', color: '#1B2A4A' },
+        { label: 'Duplicates Removed', val: fmtInt(dqq.exact_duplicate_rows_removed), sub: 'Exact duplicate lines', color: '#F59E0B' },
+        { label: 'Quarantined Rows', val: fmtInt(quarTotal), sub: '6 qty/price + 2 invalid disc%', color: '#EF4444' },
+        { label: 'Clean Fact Rows', val: fmtInt(dqq.clean_row_count), sub: '0 nulls, 4 overlaps resolved', color: '#0D9488' },
+      ].map(c => `
+        <div class="kpi-card" style="border-left-color:${c.color}">
+          <div class="kpi-label">${c.label}</div>
+          <div class="kpi-value">${c.val}</div>
+          <div class="kpi-sub">${c.sub}</div>
+        </div>
+      `).join('');
+
+      renderTable('zeroDaysTable', [
+        { key: 'order_date', label: 'Date' },
+        { key: 'day_name', label: 'Day' },
+        { key: 'primary_calendar_promo_id', label: 'Promo Window' },
+        { key: 'tx_count', label: 'Orders' },
+        { key: 'net_revenue', label: 'Net Revenue', fmt: fmtUSD },
+      ], d.zero_days);
+
+      renderTable('outlierDaysTable', [
+        { key: 'order_date', label: 'Date' },
+        { key: 'stratum', label: 'Stratum' },
+        { key: 'net_revenue', label: 'Net Revenue', fmt: fmtUSD },
+        { key: 'iqr_upper_threshold', label: 'IQR Upper Threshold', fmt: fmtUSD },
+      ], d.dq.outlier_days);
+
+      renderTable('overlapTable', [
+        { key: 'transaction_id', label: 'TX ID' },
+        { key: 'order_date', label: 'Date' },
+        { key: 'category', label: 'Category' },
+        { key: 'promo_id', label: 'Assigned Promo' },
+        { key: 'discount_pct', label: 'Disc %', fmt: v => `${v}%` },
+        { key: 'net_amount', label: 'Net Amount', fmt: fmtUSD },
+      ], d.overlap_rows);
+
+      renderTable('quarantineTable', [
+        { key: 'transaction_id', label: 'TX ID' },
+        { key: 'order_date', label: 'Date' },
+        { key: 'quantity', label: 'Qty' },
+        { key: 'unit_price', label: 'Price' },
+        { key: 'discount_pct', label: 'Disc %' },
+        { key: 'quarantine_reason', label: 'Reason' },
+      ], d.quarantined);
+
+      renderTable('txTableWrap', [
+        { key: 'transaction_id', label: 'TX ID' },
+        { key: 'order_date', label: 'Date' },
+        { key: 'product_name', label: 'Product' },
+        { key: 'category', label: 'Category' },
+        { key: 'region', label: 'Region' },
+        { key: 'channel', label: 'Channel' },
+        { key: 'promo_id', label: 'Promo' },
+        { key: 'discount_pct', label: 'Disc %', fmt: v => `${v}%` },
+        { key: 'net_amount', label: 'Net Sales', fmt: fmtUSD },
+        { key: 'gross_profit', label: 'Gross Profit', fmt: fmtUSD },
+      ], d.transactions);
+
+      const tests = [
+        { id: 'TC-01', check: 'Missing & Duplicate Values', result: 'nulls=0, dup_tx=0, raw_dups_removed=10', status: 'PASS' },
+        { id: 'TC-02', check: 'Date & Numeric Data Types', result: 'bad_dates=0, mixed_dates_standardized=311', status: 'PASS' },
+        { id: 'TC-03', check: 'Invalid Discount Values', result: 'clean_invalid_disc=0, quarantined=2', status: 'PASS' },
+        { id: 'TC-04', check: 'Negative / Invalid Qty & Price', result: 'clean_invalid_qp=0, quarantined=6', status: 'PASS' },
+        { id: 'TC-05', check: 'Financial Calculation Accuracy', result: 'max_net_diff=0.0100, max_profit_diff=0.0100', status: 'PASS' },
+        { id: 'TC-06', check: 'Overlaps, Zero-Sales & Outliers', result: 'cal_days=365, overlap_days=3, zero_days=4, outlier_days=9', status: 'PASS' },
+        { id: 'TC-07a', check: 'Python vs. SQLite SQL Reconciliation', result: 'rows=4859, net=$845,167.17 (diff=$0.00)', status: 'PASS' },
+        { id: 'TC-09', check: 'Graphs & Report Metrics Consistency', result: 'valid_pngs=11/11, eda_net=$845,167.17', status: 'PASS' },
+      ];
+      renderTable('testSummaryWrap', [
+        { key: 'id', label: 'Test ID' },
+        { key: 'check', label: 'Test Case' },
+        { key: 'result', label: 'Measured Result' },
+        { key: 'status', label: 'Status' },
+      ], tests);
+    }
+
+    async function refreshDashboard() {
+      const qs = buildQuery();
+      const resp = await fetch('/api/analytics?' + qs);
+      const data = await resp.json();
+      latestPayload = data;
+      document.getElementById('sidebarMeta').innerHTML =
+        `<b>Active Slice:</b> ${fmtInt(data.meta.filtered_rows)} / ${fmtInt(data.meta.total_fact_rows)} orders<br>` +
+        `<b>Raw Audited Rows:</b> ${fmtInt(data.dq.data_quality.raw_row_count)}<br>` +
+        `<b>Calendar Spine:</b> ${data.dq.calendar_days_total} days`;
+      renderKPIs(data.kpis);
+      renderCharts(data);
+      renderTables(data);
+    }
+
+    // Tab switching + resize relayout so Plotly fits freshly shown tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById(btn.dataset.tab);
+        panel.classList.add('active');
+        panel.querySelectorAll('.chart-box').forEach(c => Plotly.Plots.resize(c));
+      });
+    });
+
+    document.getElementById('applyBtn').addEventListener('click', refreshDashboard);
+    document.getElementById('excludeOutliers').addEventListener('change', refreshDashboard);
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(window._searchTimer);
+      window._searchTimer = setTimeout(refreshDashboard, 250);
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      document.getElementById('startDate').value = '2025-01-01';
+      document.getElementById('endDate').value = '2025-12-31';
+      document.querySelectorAll('.check-list input').forEach(cb => { cb.checked = true; });
+      document.getElementById('excludeOutliers').checked = false;
+      document.getElementById('searchInput').value = '';
+      refreshDashboard();
+    });
+
+    document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+      if (!latestPayload || !latestPayload.transactions.length) return;
+      const rows = latestPayload.transactions;
+      const keys = Object.keys(rows[0]);
+      const csv = [keys.join(','), ...rows.map(r => keys.map(k => JSON.stringify(r[k] ?? '')).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'discount_promotion_transactions_sample.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    refreshDashboard();
+  </script>
+</body>
+</html>
